@@ -560,12 +560,27 @@ cna_table[special_id, ]$RegionID = gsub('.*:', ':',
                                         cna_table[special_id, ]$RegionID)
 ```
 
+## Column description
 
 ```R
 head(cna_table)
 ```
 
-## Column description
+<table class="dataframe">
+<thead>
+	<tr><th></th><th scope=col>patient_id</th><th scope=col>tumour_id</th><th scope=col>RegionID</th><th scope=col>chr</th><th scope=col>startpos</th><th scope=col>endpos</th><th scope=col>n.het</th><th scope=col>cnTotal</th><th scope=col>nMajor</th><th scope=col>nMinor</th><th scope=col>Ploidy</th><th scope=col>ACF</th><th scope=col>nAraw</th><th scope=col>nBraw</th><th scope=col>cpn_event_vs_ploidy</th><th scope=col>MSAI</th><th scope=col>samp_used_to_phase</th></tr>
+	</thead>
+<tbody>
+	<tr><th scope=row>1</th><td>CRUK0005</td><td>CRUK0005</td><td>CRUK0005:R1</td><td>1</td><td>  762273</td><td> 2252860</td><td> 73</td><td>3</td><td>2</td><td>1</td><td>3.131282</td><td>0.15</td><td>2.463756</td><td>1.1847605</td><td>neutral</td><td>FALSE</td><td>CRUK0005_SU_T1-R2               </td></tr>
+	<tr><th scope=row>2</th><td>CRUK0005</td><td>CRUK0005</td><td>CRUK0005:R1</td><td>1</td><td> 2252970</td><td> 2527412</td><td> 26</td><td>2</td><td>2</td><td>0</td><td>3.131282</td><td>0.15</td><td>1.645818</td><td>0.2840012</td><td>neutral</td><td>FALSE</td><td>CRUK0005_SU_T1-R2               </td></tr>
+	<tr><th scope=row>3</th><td>CRUK0005</td><td>CRUK0005</td><td>CRUK0005:R1</td><td>1</td><td> 2527437</td><td> 2700215</td><td> 12</td><td>3</td><td>2</td><td>1</td><td>3.131282</td><td>0.15</td><td>2.187291</td><td>0.9560660</td><td>neutral</td><td>FALSE</td><td>CRUK0005_SU_T1-R3               </td></tr>
+	<tr><th scope=row>4</th><td>CRUK0005</td><td>CRUK0005</td><td>CRUK0005:R1</td><td>1</td><td> 2700332</td><td>28531815</td><td>600</td><td>3</td><td>2</td><td>1</td><td>3.131282</td><td>0.15</td><td>1.725844</td><td>0.7082896</td><td>neutral</td><td>FALSE</td><td>CRUK0005_SU_T1-R2               </td></tr>
+	<tr><th scope=row>5</th><td>CRUK0005</td><td>CRUK0005</td><td>CRUK0005:R1</td><td>1</td><td>28534782</td><td>29649999</td><td> 11</td><td>3</td><td>2</td><td>1</td><td>3.131282</td><td>0.15</td><td>1.711109</td><td>0.6956101</td><td>neutral</td><td>FALSE</td><td>CRUK0005_SU_T1-R2               </td></tr>
+	<tr><th scope=row>6</th><td>CRUK0005</td><td>CRUK0005</td><td>CRUK0005:R1</td><td>1</td><td>29696060</td><td>35442691</td><td> 61</td><td>3</td><td>2</td><td>1</td><td>3.131282</td><td>0.15</td><td>1.534577</td><td>1.4659538</td><td>neutral</td><td>   NA</td><td>none_no_allelic_imbalance_called</td></tr>
+</tbody>
+</table>
+
+
 The columns are the following:
 * `patient_id` : unique patient identifier
 * `tumour_id` : unique tumor identifier
@@ -574,6 +589,7 @@ The columns are the following:
 ```R
 unique(cna_table[cna_table$patient_id == 'CRUK0223', ]$tumour_id)
 ```
+Will give `CRUK0223_Tumour1` and `CRUK0223_Tumour2`
 
 * `RegionID` : a unique identifier for a region inside the tumor. As it is a multiregional data, one tumor can have multiple `RegionID` linked to it. An identifier has the following format: tumour_id:region name. For example, CRUK0005:R1 is an identifier for the region 1 extracted from tumor CRUK0005 during the surgery. If region name starts with **"R"** it means that it was extracted from the actual tumor, and if it starts with **"LN"** the extraction was performed from the lymph node.
 * `chr` - `startpos` - `endpos`: coordinates of the copy number segment: chromosome - start position - end position
@@ -691,6 +707,20 @@ Unlike previous files, this Rds contains several tables collated as a list and a
 ```R
 head(signature_counts[['signature_counts_clonalMuts_perTumour']])
 ```
+
+<table class="dataframe">
+<thead>
+	<tr><th></th><th scope=col>tumour_id</th><th scope=col>SBS1</th><th scope=col>SBS2</th><th scope=col>SBS4</th><th scope=col>SBS5</th><th scope=col>SBS13</th><th scope=col>SBS92</th><th scope=col>SBS44</th></tr>
+</thead>
+<tbody>
+	<tr><th scope=row>1</th><td>CRUK0005</td><td>0</td><td> 0</td><td>216</td><td>130</td><td>  0</td><td>  0</td><td>0</td></tr>
+	<tr><th scope=row>2</th><td>CRUK0057</td><td>0</td><td> 0</td><td>656</td><td>313</td><td>  0</td><td>  0</td><td>0</td></tr>
+	<tr><th scope=row>3</th><td>CRUK0039</td><td>0</td><td>99</td><td>395</td><td>316</td><td>123</td><td>  0</td><td>0</td></tr>
+	<tr><th scope=row>4</th><td>CRUK0196</td><td>0</td><td> 0</td><td>263</td><td>178</td><td> 41</td><td>140</td><td>0</td></tr>
+	<tr><th scope=row>5</th><td>CRUK0023</td><td>0</td><td> 0</td><td>108</td><td> 75</td><td>  0</td><td> 22</td><td>0</td></tr>
+	<tr><th scope=row>6</th><td>CRUK0050</td><td>0</td><td> 0</td><td> 86</td><td> 24</td><td>  0</td><td> 60</td><td>0</td></tr>
+</tbody>
+</table>
 
 ## Column description
 
