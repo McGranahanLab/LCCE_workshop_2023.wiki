@@ -357,9 +357,9 @@ Let's examine top 20 non-synonymously mutated genes:
 ```R
 # select non-synonymously mutated genes
 n_pats_per_gene = mut_table[mut_table$func %in% c('exonic', 'exonic;splicing'), ]
-n_pats_per_gene = n_pats_per_gene[!n_muts_per_gene$exonic.func %in% 
+n_pats_per_gene = n_pats_per_gene[!n_pats_per_gene$exonic.func %in% 
                                    c('synonymous', 'synonymous SNV', 'unknown'), ] 
-n_pats_per_gene = n_pats_per_gene[!is.na(n_muts_per_gene$exonic.func), ]
+n_pats_per_gene = n_pats_per_gene[!is.na(n_pats_per_gene$exonic.func), ]
 
 # compute number of patients in which each gene is mutated
 n_pats_per_gene = as.data.table(n_pats_per_gene)
