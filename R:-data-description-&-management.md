@@ -1,4 +1,4 @@
-## Clinical data
+# Clinical data
 
 ### Reading data into R 
 TRACERx cohort consists of 421 patients. Each line in this dataframe corresponds to one of these patients, reporting clinical data.
