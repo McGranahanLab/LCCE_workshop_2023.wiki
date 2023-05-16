@@ -10,6 +10,9 @@ The available data include:
 1. patient pathology and clinical data
 2. somatic mutations (per tumor and per region)
 3. somatic copy number alterations
-4. expression data
+4. signatures weights and exposures
+5. expression data
 
-While rudimentary plots summarising the data are available below, we highly encourage you to have a brief look through the [collection of TRACERx papers](https://www.nature.com/collections/haffgaicaf). In particular, somatic point and copy number alterations are discussed [here](https://www.nature.com/articles/s41586-023-05783-5) and expression changes are examined [here](https://www.nature.com/articles/s41586-023-05706-4).
+While rudimentary plots summarising the data are available, we highly encourage you to have a brief look through the [collection of TRACERx papers](https://www.nature.com/collections/haffgaicaf). In particular, somatic point and copy number alterations are discussed [here](https://www.nature.com/articles/s41586-023-05783-5) and expression changes are examined [here](https://www.nature.com/articles/s41586-023-05706-4).
+
+> **To get started, please download the data as described on [data download](https://github.com/McGranahanLab/LCCE_workshop_2023/wiki/Data-download) page. If you are an R user, please follow along [this tutorial](https://github.com/McGranahanLab/LCCE_workshop_2023/wiki/R:-data-description-&-management). If you are a Python user, please [click here](https://github.com/McGranahanLab/LCCE_workshop_2023/wiki/Python:-data-description-&-management).**
