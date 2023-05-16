@@ -1,3 +1,14 @@
+# Required software and packages  
+In order to load the data into R, perform minimal data wrangling and visualization, we reccomend using `data.table`, `dplyr`, `fst`, `ggplot2` and `ggvenn` packages freely avaible from CRAN. But please do feel free to use any packages you are used to or find helpful!
+
+```R
+suppressWarnings(suppressPackageStartupMessages(library(data.table)))
+suppressWarnings(suppressPackageStartupMessages(library(dplyr)))
+suppressWarnings(suppressPackageStartupMessages(library(fst)))
+suppressWarnings(suppressPackageStartupMessages(library(ggplot2)))
+suppressWarnings(suppressPackageStartupMessages(library(ggvenn)))
+```
+
 # Clinical data
 
 ## Reading data into R 
@@ -11,6 +22,9 @@ colnames(clinical_df) = gsub('^cruk_id$', 'patient_id', colnames(clinical_df))
 # remove excess columns, please do not skip this step
 clinical_df$tumour_id_muttable_cruk = NULL
 clinical_df$tumour_id_per_patient = NULL
+clinical_df$PL_per_patient = NULL
+clinical_df$margin_status_per_patient = NULL
+clinical_df$histology_lesion1_merged = NULL
 ```
 
 ## Column description
@@ -42,22 +56,19 @@ head(clinical_df)
 * `packyears` :  number of cigarette packs smoked per year.
 * `smoking_status_merged` : smoking status of the patient. Can be one of `Ex-Smoker`,`Smoker`, `Never Smoked`.
 * `is.family.lung` : logical indicating whether there is a history of lung cancer in the family.
-* `ECOG_PS` : (?)
-* `pathologyTNM` : (?)
+* `ECOG_PS` : the ECOG Performance Status Scale (how the disease impacts a patient’s daily living abilities), see [here](https://ecog-acrin.org/resources/ecog-performance-status/) for details.
+* `pathologyTNM` : tumor stage identified from pathology report. One of `IA`, `IB`, `IIA`, `IIB`, `IIIA`, `IIIB`.
 * `pT_stage_per_lesion` : tumor stage, please see [CRUK TNM staging page](https://www.cancerresearchuk.org/about-cancer/lung-cancer/stages-types-grades/tnm-staging) for the detailed description
 * `pN_stage_per_lesion` : lymph node stage, please see [CRUK TNM staging page](https://www.cancerresearchuk.org/about-cancer/lung-cancer/stages-types-grades/tnm-staging) for the detailed description
 * `LVI_per_patient` : if patient had lymphovascular invasion (LVI)
-* `PL_per_patient` : (?)
-* `margin_status_per_patient` : (?)
 * `size_pathology_per_patient` : size of the tumor, in mm
 * `Surgery_type` : surgery performed on patient. Can be one of `Lobectomy`,`Segmentectomy`, `wedge resection`, `Bilobectomy`, `Pneumonectomy`, `Lobectomy and wedge resection`, `Lingulectomy`.
-* `histology_lesion1` : histological subtype of the first lesion, one of `Invasive adenocarcinoma`, `LCNEC`, `Squamous cell carcinoma`,`Pleomorphic carcinoma`, `Adenosquamous carcinoma`, `Carcinosarcoma`, `combined LUAD and LCNEC`, `Large cell carcinoma`, `Collision LUAD and LUSC`.
-* `histology_lesion1_merged` : (?)
+* `histology_lesion1` : histological subtype of the first lesion, one of `Invasive adenocarcinoma`, `LCNEC`, `Squamous cell carcinoma`,`Pleomorphic carcinoma`, `Adenosquamous carcinoma`, `Carcinosarcoma`, `combined LUAD and LCNEC`, `Large cell carcinoma`, `Collision LUAD and LUSC`
 * `lesion1_sampled` : logical indicator whether first lesion was sampled
 * `histology_lesion2` : histological subtype of the second lesion, one of `Minimally invasive adenocarcinoma`, `Lesion1: collision tumour`, `Invasive adenocarcinoma`, `Unknown`, `Squamous cell carcinoma`, `Carcinoid` (when sampled)
 * `lesion2_sampled` : logical indicator whether second lesion was sampled
-* `histology_multi_full` : (?)
-* `histology_multi_full_genomically.confirmed` : (?)
+* `histology_multi_full` : tumor histology. One of `LUAD`, `Other`, `LUSC`, `LUADx2`, `LUAD&LUSC`, `Other&Unknown`, `LUAD&Other`, `LUSC&Other`, `LUADx3`
+* `histology_multi_full_genomically.confirmed` : genomically determined tumor histology. One of `LUAD`, `LUSC`, `LUAD&LUSC`, `LUADx2`, `Other`, `LUAD&Other`, `LUADx3`
 * `LUAD_pred_subtype` :  for LUAD samples, this column contains the tissue architecture growth pattern. Such patterns are inferred from diagnostic H&E slides, and they can be divided in two categories: low-grade (lepidic, mid grade, papillary and acinar) and high-grade (cribriform, micropapillary and solid).
 * `adjuvant_treatment_YN` : can either be `No adjuvant` or `Adjuvant` based on whether the patient received adjuvant treatment
 * `adjuvant_treatment_given` : which adjuvant treatment was given to the patient. It can be one of `Platinum chemo`, `Radiotherapy` and `Platinum chemo/radiotherapy`. For patients who did not receive adjuvant treatment, this column is NA.
@@ -72,12 +83,12 @@ head(clinical_df)
 * `first_event_during_followup` : one of `Death`, `new_primary`, `recurrence` and `recurrence (death)`.
 * `cens_os` : indicates, if patient was censored for computations of overall survival (OS)
 * `os_time` : overall survival time
-* `cens_dfs` : indicates, if patient was censored due to death
+* `cens_dfs` : indicates, if patient was censored due to death (`1`) or not (`0`)
 * `dfs_time` : death time
-* `cens_dfs_any_event` : (?)
-* `dfs_time_any_event` : (?)
-* `cens_lung_event` : (?)
-* `lung_event_time` : (?)
+* `cens_dfs_any_event` : indicates, if an event occured (`1`) for a patient censored due to death or not (`0`)
+* `dfs_time_any_event` : time of a event which occured for a patient censored due to death
+* `cens_lung_event` : indicates, if a lung-related event occured (`1`) for a censored patient censored due to death or not (`0`)
+* `lung_event_time` : time of a lung-related event which occured for a censored patient
 * `Relapse_cat` : physical location of relapse tumor, one of `Second primary lung`, `Intrathoracic`, `Intra & Extra`, `Other second primary`, `Extrathoracic`, `Missing data`
 * `Relapse_cat_new` : updated physical location of relapse tumor, one of `No rec`, `Intrathoracic`, `Intra & Extra`, `Extrathoracic`, `Unknown Site`
 * `tx100` : logical indicator of patient's participation in TRACERx 100 cohort
@@ -200,15 +211,15 @@ The columns in the dataframe are the following:
 * `site_per_lesion` : location of the tumor. It is one of `Right Upper Lobe`, `Left Upper Lobe`, `Left Lower Lobe`, `Right Lower Lobe`, `Right Middle Lobe`, `Left Upper lobe`
 * `pT_stage_per_lesion` : tumor stage, please see [CRUK TNM staging page](https://www.cancerresearchuk.org/about-cancer/lung-cancer/stages-types-grades/tnm-staging) for the detailed description
 * `pN_stage_per_lesion` : lymph node stage, please see [CRUK TNM staging page](https://www.cancerresearchuk.org/about-cancer/lung-cancer/stages-types-grades/tnm-staging) for the detailed description
-* `size_pathology_per_lesion` : pathological tumor size. (?) how is it calculated? It ranges between 7 and 140
+* `size_pathology_per_lesion` : pathological tumor size
 * `vascular_invasion_per_lesion` : logical indicating the presence of lymphovascular invasion.
 * `pleural_invasion_per_lesion` : logical indicating the presence of visceral pleural invasion.
 * `smoking_status_merged` : smoking status of the patient. Can be `Ex-Smoker`, `Smoker` and `Never Smoked`
 * `cigs_perday` : number of cigarettes smoked per day. There are non integer values because some patients smoke cigars or pipes, whose amount was converted to the equivalent in cigarette counts. One cigar is assumed to be equivalent to approximately 1.5 cigarettes, and for pipes, one bowl of tobacco is equivalent to 2.5 cigarettes, following the table presented [here](http://www.smoking2.nes.scot.nhs.uk/module4/working-out-cigarette-equivalents.html) for conversions.
 * `years_smoking` : duration for smoking in terms of years.
 * `pack_years` : number of cigarette packs smoked per year.
-* `is.family.lung` : (?) I don't know what this stands for. Probably is logical indicating whether there is a history of lung cancer in the family.
-* `pathologyTNM` : pathological Tumor, Node and Metastasis (TNM) stage (? check I defined it right)
+* `is.family.lung` : logical indicating whether there is a history of lung cancer in the family.
+* `pathologyTNM` : tumor stage identified from pathology report. One of `IA`, `IB`, `IIA`, `IIB`, `IIIA`, `IIIB`. Please see [here](https://www.cancerresearchuk.org/about-cancer/lung-cancer/stages-types-grades/tnm-staging) for more details.
 
 ##  Overview plots 
 Let's have a look at patients' distribution across tumor subtypes
@@ -239,7 +250,7 @@ ggplot(data = patient_by_subtype,
 --------------------------------------------------------------------------------
 # Somatic mutation data
 
-?  
+This table contains information about somatic mutations found across the cohort. Here mutations are reported on tumor level, i.e. even if a mutation appeared in just 1 tumor region in patient X, it will be linked in this table to patient X.  
 
 ## Reading data into R
 The code below shows how to load mutational data in the memory of your computer.
@@ -272,11 +283,9 @@ mut_table <- mut_table[, c('patient_id', 'tumour_id', 'mutation_id',
 
 ## Column description 
 
-
 ```R
 head(mut_table)
 ```
-
 
 <table class="dataframe"> 
 <thead>
@@ -379,12 +388,11 @@ ggplot(n_pats_per_gene,
 --------------------------------------------------------------------------------
 # Somatic mutation data (per region)
 
-The table loaded above in the [Somatic mutation data](#Somatic-mutation-data) section describes mutations found in every tumor.
+The table loaded above in the [somatic mutation data](#Somatic-mutation-data) section describes mutations found in every tumor. However, due to tumor heterogeneity a more fine grained mutation data can be very useful. In this section a table containing somatic mutation data found in every section of a tumor is described. 
 
 ## Reading data into R
 The code below shows how to load mutational data in the memory of your computer and to simplify some columns for your convinience. 
 > **Please do use the snippet below to read your data in as we performed some modifications in order to streamline your future analysis**
-
 
 ```R
 # read table into memory
