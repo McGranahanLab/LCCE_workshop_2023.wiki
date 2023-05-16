@@ -1,6 +1,6 @@
 # Clinical data
 
-### Reading data into R 
+## Reading data into R 
 TRACERx cohort consists of 421 patients. Each line in this dataframe corresponds to one of these patients, reporting clinical data.
 
 ```R
@@ -13,7 +13,7 @@ clinical_df$tumour_id_muttable_cruk = NULL
 clinical_df$tumour_id_per_patient = NULL
 ```
 
-### Column description
+## Column description
 
 ```R
 head(clinical_df)
@@ -82,7 +82,7 @@ head(clinical_df)
 * `Relapse_cat_new` : updated physical location of relapse tumor, one of `No rec`, `Intrathoracic`, `Intra & Extra`, `Extrathoracic`, `Unknown Site`
 * `tx100` : logical indicator of patient's participation in TRACERx 100 cohort
 
-###  Overview plots
+##  Overview plots
 Let's have a look at patients' distribution across age, sex, ethnicity, number of cigarettes per day and overall pack years
 
 ```R
@@ -151,11 +151,11 @@ ggplot(data = clinical_df, aes(x = cigs_perday)) +
 <img src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/R/output_24_0.png" data-canonical-src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/R/output_24_0.png" width="400" height="400" />
 
 --------------------------------------------------------------------------------
-## Pathology data
+# Pathology data
 
 TRACERx cohort consists of 421 patients, harbouring 432 genomically independent tumours. Each line in this data frame corresponds to one of these tumours, reporting clinical data and histological features.
 
-### Reading data into R
+## Reading data into R
 
 
 ```R
@@ -167,7 +167,7 @@ colnames(tumor_df) = gsub('tumour_id_muttable_cruk', 'tumour_id',
 colnames(tumor_df) = gsub('cruk_id', 'patient_id', colnames(tumor_df))
 ```
 
-### Column description 
+## Column description 
 
 
 ```R
@@ -210,7 +210,7 @@ The columns in the dataframe are the following:
 * `is.family.lung` : (?) I don't know what this stands for. Probably is logical indicating whether there is a history of lung cancer in the family.
 * `pathologyTNM` : pathological Tumor, Node and Metastasis (TNM) stage (? check I defined it right)
 
-###  Overview plots 
+##  Overview plots 
 Let's have a look at patients' distribution across tumor subtypes
 
 
@@ -237,11 +237,11 @@ ggplot(data = patient_by_subtype,
 <img src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/R/output_32_0.png" data-canonical-src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/R/output_32_0.png" width="400" height="400" />
 
 --------------------------------------------------------------------------------
-## Somatic mutation data
+# Somatic mutation data
 
 ?  
 
-### Reading data into R
+## Reading data into R
 The code below shows how to load mutational data in the memory of your computer.
 
 ```R
@@ -270,7 +270,7 @@ mut_table <- mut_table[, c('patient_id', 'tumour_id', 'mutation_id',
                            'combTiming_SC', 'DriverMut')]
 ```
 
-### Column description 
+## Column description 
 
 
 ```R
@@ -324,7 +324,7 @@ Will produce: `CRUK0223_Tumour1` and `CRUK0223_Tumour2`
 * `combTiming_SC`  : timing then mutation has occurred. One of `subclonal`, `early` (mutation occurs early in tumor development), `late` (mutation occurs late in tumor development), `Unknown` or `NA`
 * `DriverMut` : indicates, if mutation is a known driver mutation. Can be `FALSE` or `TRUE`
 
-###  Overview plots
+##  Overview plots
 
 Let's have a look at the distribution of number of mutations per tumor (also known as mutation burden):
 
@@ -377,11 +377,11 @@ ggplot(n_pats_per_gene,
 <img src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/R/output_45_0.png" data-canonical-src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/R/output_45_0.png" width="400" height="400" />
 
 --------------------------------------------------------------------------------
-## Somatic mutation data (per region)
+# Somatic mutation data (per region)
 
 The table loaded above in the [Somatic mutation data](#Somatic-mutation-data) section describes mutations found in every tumor.
 
-### Reading data into R
+## Reading data into R
 The code below shows how to load mutational data in the memory of your computer and to simplify some columns for your convinience. 
 > **Please do use the snippet below to read your data in as we performed some modifications in order to streamline your future analysis**
 
@@ -433,7 +433,7 @@ mut_table_region = mut_table_region[, c('tumour_id', 'RegionID', 'is_lymphnode',
                                         'PyCloneClonal_SC', 'cleanCluster_SC')]
 ```
 
-### Column description
+## Column description
 
 ```R
 head(mut_table_region)
@@ -470,7 +470,7 @@ head(mut_table_region)
 * `PyCloneClonal_SC ` : clonality status of a mutation: clonal (C) or subclonal(S)
 * `cleanCluster_SC` : cluster id from pyclone to which mutation belongs, inconsistent clusters were removed
 
-### How to extract mutation coordinates
+## How to extract mutation coordinates
 It may be useful for some of your analysis to have a separate data frame with the coordinates of all detected somatic mutations. The snippet below provides an example of how the coordinates can be derived from mutation ids.
 
 
@@ -496,7 +496,7 @@ head(mutation_coords)
 </tbody>
 </table>
 
-###  Overview plots
+##  Overview plots
 
 Let's have a quick look at the distribution of number of regions per tumor:
 
@@ -533,10 +533,10 @@ ggvenn(cruk0005_mutations)
 
 --------------------------------------------------------------------------------
 
-## Somatic copy number alterations (SCNA)
+# Somatic copy number alterations (SCNA)
 Out of all 1644 tumor regions, there were only 401 tumors for which it was possible to reconstruct phylogenetic trees (only tumors where the purity was sufficient to determine copy number states in at least two regions were retained), for a total of 1428 regions. This table contains the information about SCNA detected in each tumor sample corresponding to a specific region, inferred from *WES* data. 
 
-### Reading data into R
+## Reading data into R
 
 ```R
 cna_table = read_fst('figurecode/data/20221109_TRACERx421_scna_table.fst')
@@ -557,7 +557,7 @@ cna_table[special_id, ]$RegionID = gsub('.*:', ':',
 head(cna_table)
 ```
 
-### Column description
+## Column description
 The columns are the following:
 * `patient_id` : unique patient identifier
 * `tumour_id` : unique tumor identifier
@@ -583,11 +583,11 @@ unique(cna_table[cna_table$patient_id == 'CRUK0223', ]$tumour_id)
 
 --------------------------------------------------------------------------------
 
-## Counts for mutational signatures 
+# Counts for mutational signatures 
 
 Somatic mutations observed in tumours are mainly caused by background mutational processes active in the tumour. The processes can be both of endogenous, i.e. DNA replication errors, or exogenous nature, i.e. exposure to carcinogens, such as tobacco smoke or asbestos. Each such mutational process causes a unique combination of mutations in specific trinucleotide contexts called mutational signatures. In the TRACERx study [deconstructSigs](https://github.com/raerose01/deconstructSigs) was used in order to identify each known mutational signatures' contribution to the somatic mutation profile of a tumor and/or region. All 432 tumors and 1553 out of 1644 tumor regions were subjected to this analysis. 
 
-### Reading data into R 
+## Reading data into R 
 
 ```R
 signature_counts = readRDS('figurecode/data/20221110_TRACERx421_mutationSignature_counts.rds')
@@ -684,7 +684,7 @@ Unlike previous files, this Rds contains several tables collated as a list and a
 head(signature_counts[['signature_counts_clonalMuts_perTumour']])
 ```
 
-### Column description
+## Column description
 
 There are six tables in the file:
 
@@ -707,11 +707,11 @@ All tables have the same structure described above:
 * `SBS44` - number (counts) of the mutations observed in [SBS context (defective DNA mismatch repair)](https://cancer.sanger.ac.uk/signatures/sbs/sbs44/).
 
 --------------------------------------------------------------------------------
-## Weights for mutational signatures
+# Weights for mutational signatures
 
 The data below show weight of each signature found in the sample. 
 
-### Reading data into R
+## Reading data into R
 
 ```R
 signature_weights = readRDS('figurecode/data/20221110_TRACERx421_mutationSignature_weights.rds')
@@ -801,7 +801,7 @@ signature_weights[['signature_weights_subclonalMuts_perRegion']] <- as.data.fram
 rm(w_subcl_perRegion)
 ```
 
-### Column description
+## Column description
 
 There are six tables in the file:
 
