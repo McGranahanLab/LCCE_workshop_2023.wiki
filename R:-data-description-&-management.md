@@ -936,7 +936,7 @@ expression_normalised = expression_normalised[, simplified_colnames$original]
 colnames(expression_normalised) = simplified_colnames$RegionID                               
 ```
 
-### Column description
+## Column description
 
 ```R
 head(expression_normalised)
