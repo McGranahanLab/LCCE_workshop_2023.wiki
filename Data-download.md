@@ -23,6 +23,4 @@ In order to **download tumor and normal expression data**, please head to [zenod
 
 The archive `transcriptomics_scripts_data_20230330.zip` will be downloaded, please unzip it. It will produce the folder `transcriptomics_scripts_data_updated`. We suggest following data to be used during the workshop:
 
-*
-*
-*
+* Normalized mRNA expression counts for tumor and normal samples: 2022-10-18_vst_counts.fst
