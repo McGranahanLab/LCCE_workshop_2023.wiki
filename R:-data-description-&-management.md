@@ -862,3 +862,101 @@ All tables have the same structure described above:
 * `SBS92`	- number (counts) of the mutations observed in [SBS context (smoking)](https://cancer.sanger.ac.uk/signatures/sbs/sbs92/).
 * `SBS44` - number (counts) of the mutations observed in [SBS context (defective DNA mismatch repair)](https://cancer.sanger.ac.uk/signatures/sbs/sbs44/).
 
+# Expression data
+
+While mutation tables give an overview of genetic variation, expression data provide a look on phenotypic variation. Expression data is available for 900 tumor samples (regions) and 97 normal samples derived from 353 patients. As this number is smaller than the number of regions presented in the mutation table, not all regions from the mutation table will have matching RNA-seq. The expression counts were obtained via [RSEM](https://bmcbioinformatics.biomedcentral.com/articles/10.1186/1471-2105-12-323) and the normalised with [DESeq2](https://bioconductor.org/packages/release/bioc/html/DESeq2.html) and variant stabilizing transformation (VST).
+
+## Reading data into R
+
+```R
+expression_normalised = read_fst('transcriptomics_scripts_data_updated/20221014_transcriptomic_DATA/2022-10-18_vst_counts.fst')
+
+# remove samples not used in the study, please do not skip this step
+expression_normalised = expression_normalised[, grepl('SU|gene_id', 
+                                                      colnames(expression_normalised))]
+
+# simplify column names, please do not skip this step
+simplified_colnames = data.frame(original = colnames(expression_normalised))
+simplified_colnames$tumour_id = gsub('_.*', '', simplified_colnames$original)
+simplified_colnames$is_lymphnode = grepl('LN', simplified_colnames$original)
+simplified_colnames$is_normal = grepl('_N', simplified_colnames$original)
+simplified_colnames$RegionID = gsub('.*[-]R|.*N', '', simplified_colnames$original)
+simplified_colnames$RegionID = gsub('01', '1', simplified_colnames$RegionID)
+lymph_ids = simplified_colnames$is_lymphnode == T
+simplified_colnames$RegionID[lymph_ids] = paste0('LN', simplified_colnames$RegionID[lymph_ids])
+norm_ids = simplified_colnames$is_normal == T
+simplified_colnames$RegionID[norm_ids] = paste0('N', simplified_colnames$RegionID[norm_ids])
+tumor_ids = simplified_colnames$is_lymphnode == F & simplified_colnames$is_normal == F
+simplified_colnames$RegionID[tumor_ids] = paste0('R', simplified_colnames$RegionID[tumor_ids])
+simplified_colnames$RegionID = apply(simplified_colnames, 1, 
+                                     function(x) paste0(x['tumour_id'], ':', 
+                                                        x['RegionID']))
+multiple_tumors = simplified_colnames[grepl('T2', simplified_colnames$original), ]
+multiple_tumors = multiple_tumors$tumour_id 
+multiple_tumors_T1 = which(simplified_colnames$tumour_id %in% multiple_tumors &
+                           grepl('T1', simplified_colnames$original))
+simplified_colnames[multiple_tumors_T1, ]$RegionID = gsub(':', '_Tumour1:',
+                                                           simplified_colnames[multiple_tumors_T1, ]$RegionID)
+multiple_tumors_T2 = which(simplified_colnames$tumour_id %in% multiple_tumors &
+                           grepl('T2', simplified_colnames$original))
+simplified_colnames[multiple_tumors_T2, ]$RegionID = gsub(':', '_Tumour2:',
+                                                          simplified_colnames[multiple_tumors_T2, ]$RegionID)
+simplified_colnames$RegionID = gsub('CRUK0301', 'CRUK0301_Tumour2',
+                                     simplified_colnames$RegionID)
+simplified_colnames$RegionID = gsub('CRUK0372', 'CRUK0372_Tumour1',
+                                     simplified_colnames$RegionID)
+simplified_colnames$RegionID = gsub('LN0', 'LN', simplified_colnames$RegionID)                                     
+                                     
+simplified_colnames$RegionID = gsub('CRUK0223_Tumour1', 'CRUK0223_Tumour3',
+                                    simplified_colnames$RegionID)
+simplified_colnames$RegionID = gsub('CRUK0223_Tumour2', 'CRUK0223_Tumour1',
+                                     simplified_colnames$RegionID)
+simplified_colnames$RegionID = gsub('CRUK0223_Tumour3', 'CRUK0223_Tumour2',
+                                     simplified_colnames$RegionID)                
+simplified_colnames$RegionID = gsub('CRUK0555:LN1', 'CRUK0555_Tumour1:LN1',
+                                     simplified_colnames$RegionID)
+simplified_colnames$RegionID = gsub('CRUK0555:R2', 'CRUK0555_Tumour2:R2',
+                                     simplified_colnames$RegionID)
+simplified_colnames$RegionID = gsub('CRUK0704_Tumour1:R4', 'CRUK0704_Tumour3:R4',
+                                     simplified_colnames$RegionID)
+simplified_colnames$RegionID = gsub('CRUK0704_Tumour1:R5', 'CRUK0704_Tumour3:R5',
+                                     simplified_colnames$RegionID)
+simplified_colnames$RegionID = gsub('CRUK0721:R1', 'CRUK0721_Tumour1:R1',
+                                     simplified_colnames$RegionID)
+simplified_colnames$RegionID = gsub('CRUK0721:R2', 'CRUK0721_Tumour2:R2',
+                                     simplified_colnames$RegionID)
+simplified_colnames = simplified_colnames[grepl('[:]N', simplified_colnames$RegionID) |
+                                          simplified_colnames$RegionID %in% unique(mut_table_region$RegionID), ] 
+simplified_colnames = simplified_colnames[, c('original', 'RegionID')]
+simplified_colnames = rbind(data.frame(original = 'gene_id', 
+                                       RegionID = 'gene_id'),
+                            simplified_colnames)
+                                     
+expression_normalised = expression_normalised[, simplified_colnames$original]
+colnames(expression_normalised) = simplified_colnames$RegionID                               
+```
+
+### Column description
+
+```R
+head(expression_normalised)
+```
+
+<table class="dataframe">
+<thead>
+	<tr><th></th><th scope=col>gene_id</th><th scope=col>CRUK0001:R1</th><th scope=col>CRUK0001:R3</th><th scope=col>CRUK0003:N1</th><th scope=col>CRUK0003:R1</th><th scope=col>CRUK0003:R2</th><th scope=col>CRUK0003:R3</th><th scope=col>CRUK0003:R4</th><th scope=col>CRUK0003:R6</th><th scope=col>CRUK0004:N1</th><th scope=col>⋯</th><th scope=col>CRUK0810:R8</th><th scope=col>CRUK0817:R1</th><th scope=col>CRUK0817:R2</th><th scope=col>CRUK0817:R3</th><th scope=col>CRUK0817:R4</th><th scope=col>CRUK0861:R1</th><th scope=col>CRUK0861:R2</th><th scope=col>CRUK0872:R2</th><th scope=col>CRUK0872:R3</th><th scope=col>CRUK0893:R2</th></tr>
+</thead>
+<tbody>
+	<tr><th scope=row>1</th><td>A1BG    </td><td> 6.300184</td><td> 6.162286</td><td> 6.856617</td><td> 5.958781</td><td> 6.357624</td><td> 6.821905</td><td> 5.902041</td><td> 6.401399</td><td> 6.432464</td><td>⋯</td><td> 7.834920</td><td> 7.465417</td><td> 8.034020</td><td> 8.785558</td><td> 7.053750</td><td> 5.417938</td><td> 5.156235</td><td> 6.854803</td><td> 7.461703</td><td> 7.713047</td></tr>
+	<tr><th scope=row>2</th><td>A1BG-AS1</td><td> 7.299841</td><td> 6.776151</td><td> 7.279843</td><td> 5.725312</td><td> 6.628837</td><td> 6.500208</td><td> 6.530271</td><td> 6.766143</td><td> 6.658945</td><td>⋯</td><td> 7.129082</td><td> 7.345260</td><td> 6.228153</td><td> 7.489663</td><td> 6.868048</td><td> 5.379690</td><td> 4.908129</td><td> 8.152088</td><td> 7.981795</td><td> 7.574490</td></tr>
+	<tr><th scope=row>3</th><td>A1CF    </td><td> 5.301922</td><td> 4.889601</td><td> 5.095236</td><td> 5.995519</td><td> 5.815590</td><td> 5.182863</td><td> 5.784206</td><td> 5.318932</td><td> 5.151936</td><td>⋯</td><td> 5.460921</td><td>12.506811</td><td>11.830910</td><td>12.260495</td><td>12.199272</td><td> 4.709863</td><td> 5.157511</td><td> 4.430448</td><td> 4.937201</td><td> 4.895586</td></tr>
+	<tr><th scope=row>4</th><td>A2M     </td><td>15.720134</td><td>16.469908</td><td>16.638460</td><td>14.573329</td><td>13.801763</td><td>15.041881</td><td>15.030110</td><td>15.372627</td><td>17.019262</td><td>⋯</td><td>14.729034</td><td>16.455774</td><td>15.551857</td><td>16.364214</td><td>14.191571</td><td>11.119586</td><td>11.633414</td><td>12.830827</td><td>13.161700</td><td>14.686122</td></tr>
+	<tr><th scope=row>5</th><td>A2M-AS1 </td><td> 7.445299</td><td> 7.508788</td><td> 8.440294</td><td> 7.400676</td><td> 7.310232</td><td> 7.244854</td><td> 7.354586</td><td> 7.915736</td><td> 7.640877</td><td>⋯</td><td> 8.192547</td><td> 6.552023</td><td> 7.264658</td><td> 6.549136</td><td> 6.698869</td><td> 5.675605</td><td> 5.442307</td><td> 7.161121</td><td> 6.606680</td><td> 6.467002</td></tr>
+	<tr><th scope=row>6</th><td>A2ML1   </td><td> 5.764884</td><td> 7.378502</td><td> 5.076507</td><td> 4.430448</td><td> 4.989637</td><td> 4.811094</td><td> 4.776911</td><td> 4.430448</td><td> 4.430448</td><td>⋯</td><td> 5.923963</td><td> 5.489124</td><td> 5.642271</td><td> 5.328128</td><td> 4.430448</td><td> 8.752135</td><td> 9.536209</td><td>11.590327</td><td>11.121595</td><td> 5.379726</td></tr>
+</tbody>
+</table>
+
+The table has following structure:
+
+* Column `gene_id` contains gene name normalised RNA counts for which are presented in each row  
+* Other columns denote the tumor region where the sample was taken from. Clinical and pathological information for the samples can be derived from [`clinical_df`](https://github.com/McGranahanLab/LCCE_workshop_2023/wiki/R:-data-description-&-management#clinical-data) and [`tumor_df`](https://github.com/McGranahanLab/LCCE_workshop_2023/wiki/R:-data-description-&-management#pathology-data) described above by using column name as `RegionID`. **Columns whose name contains ":N" correspond to normal samples.**
