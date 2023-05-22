@@ -1,5 +1,6 @@
 # Required data
-We note that `.fst` files cannot be easily read in Python. Thus, we invite you to download the LCCE_converted_data folder from the [GDrive](https://drive.google.com/drive/folders/1o5Qnh7av6QeC3h0_V_T_MufMl0L8nHNo?usp=share_link) of the workshop, and unzip it in the same directory where this notebook is located, which is also where `figurecode` and `transcriptomics_scripts_data_updated` should have been downloaded following the instructions in the beginning of this tutorial. This will produce the folder LCCE_converted_data, that contains `.rds` files with the same content of the corresponding `.fst` files, that can be loaded following the same procedure used for the other files.
+The R version of this notebook contains snipppets of code required to make some conversions that will make the columns present in different files compatible with one another. For the Python version we will read into memory the already **preprocessed** versions of all files, which can be found in the [GDrive](https://drive.google.com/drive/folders/1o5Qnh7av6QeC3h0_V_T_MufMl0L8nHNo?usp=share_link) of the workshop. We invite you to **download** the `LCCE_converted_data folder` of the gdrive, and unzip it in the same directory where this notebook is located, which is also where `figurecode` and `transcriptomics_scripts_data_updated` should have been downloaded following the instructions in the beginning of this tutorial. This procedure will produce the folder `LCCE_converted_data folder`, containing all the data required for this tutorial.
+
 
 > Coordinates of mutations and CNAs in all listed files are in hg19.
 
@@ -29,14 +30,6 @@ TRACERx cohort consists of 421 patients. Each line in this dataframe corresponds
 ```python
 clinical_df = pyreadr.read_r('figurecode/data/20221109_TRACERx421_all_patient_df.Rds')
 clinical_df = pd.DataFrame(clinical_df[None])
-# rename columns to match ones in mutation table and cna.
-# Please do not skip this step
-clinical_df.rename(columns = {'cruk_id' : 'patient_id'})
-# remove excess columns, please do not skip this step
-clinical_df.drop(columns = ['tumour_id_muttable_cruk', 'tumour_id_per_patient',
-                            'PL_per_patient', 'margin_status_per_patient',
-                            'histology_lesion1_merged'],
-                 inplace = True)
 ```
 
 ## Column description
@@ -210,22 +203,19 @@ clinical_df.head()
 * `packyears` :  number of cigarette packs smoked per year.
 * `smoking_status_merged` : smoking status of the patient. Can be one of `Ex-Smoker`,`Smoker`, `Never Smoked`.
 * `is.family.lung` : logical indicating whether there is a history of lung cancer in the family.
-* `ECOG_PS` : (?)
-* `pathologyTNM` : (?)
+* `ECOG_PS` : the ECOG Performance Status Scale (how the disease impacts a patient’s daily living abilities), see [here](https://ecog-acrin.org/resources/ecog-performance-status/) for details.
+* `pathologyTNM` : tumor stage identified from pathology report. One of `IA`, `IB`, `IIA`, `IIB`, `IIIA`, `IIIB`.
 * `pT_stage_per_lesion` : tumor stage, please see [CRUK TNM staging page](https://www.cancerresearchuk.org/about-cancer/lung-cancer/stages-types-grades/tnm-staging) for the detailed description
 * `pN_stage_per_lesion` : lymph node stage, please see [CRUK TNM staging page](https://www.cancerresearchuk.org/about-cancer/lung-cancer/stages-types-grades/tnm-staging) for the detailed description
 * `LVI_per_patient` : if patient had lymphovascular invasion (LVI)
-* `PL_per_patient` : (?)
-* `margin_status_per_patient` : (?)
 * `size_pathology_per_patient` : size of the tumor, in mm
 * `Surgery_type` : surgery performed on patient. Can be one of `Lobectomy`,`Segmentectomy`, `wedge resection`, `Bilobectomy`, `Pneumonectomy`, `Lobectomy and wedge resection`, `Lingulectomy`.
-* `histology_lesion1` : histological subtype of the first lesion, one of `Invasive adenocarcinoma`, `LCNEC`, `Squamous cell carcinoma`,`Pleomorphic carcinoma`, `Adenosquamous carcinoma`, `Carcinosarcoma`, `combined LUAD and LCNEC`, `Large cell carcinoma`, `Collision LUAD and LUSC`.
-* `histology_lesion1_merged` : (?)
+* `histology_lesion1` : histological subtype of the first lesion, one of `Invasive adenocarcinoma`, `LCNEC`, `Squamous cell carcinoma`,`Pleomorphic carcinoma`, `Adenosquamous carcinoma`, `Carcinosarcoma`, `combined LUAD and LCNEC`, `Large cell carcinoma`, `Collision LUAD and LUSC`
 * `lesion1_sampled` : logical indicator whether first lesion was sampled
 * `histology_lesion2` : histological subtype of the second lesion, one of `Minimally invasive adenocarcinoma`, `Lesion1: collision tumour`, `Invasive adenocarcinoma`, `Unknown`, `Squamous cell carcinoma`, `Carcinoid` (when sampled)
 * `lesion2_sampled` : logical indicator whether second lesion was sampled
-* `histology_multi_full` : (?)
-* `histology_multi_full_genomically.confirmed` : (?)
+* `histology_multi_full` : tumor histology. One of `LUAD`, `Other`, `LUSC`, `LUADx2`, `LUAD&LUSC`, `Other&Unknown`, `LUAD&Other`, `LUSC&Other`, `LUADx3`
+* `histology_multi_full_genomically.confirmed` : genomically determined tumor histology. One of `LUAD`, `LUSC`, `LUAD&LUSC`, `LUADx2`, `Other`, `LUAD&Other`, `LUADx3`
 * `LUAD_pred_subtype` :  for LUAD samples, this column contains the tissue architecture growth pattern. Such patterns are inferred from diagnostic H&E slides, and they can be divided in two categories: low-grade (lepidic, mid grade, papillary and acinar) and high-grade (cribriform, micropapillary and solid).
 * `adjuvant_treatment_YN` : can either be `No adjuvant` or `Adjuvant` based on whether the patient received adjuvant treatment
 * `adjuvant_treatment_given` : which adjuvant treatment was given to the patient. It can be one of `Platinum chemo`, `Radiotherapy` and `Platinum chemo/radiotherapy`. For patients who did not receive adjuvant treatment, this column is NA.
@@ -240,12 +230,12 @@ clinical_df.head()
 * `first_event_during_followup` : one of `Death`, `new_primary`, `recurrence` and `recurrence (death)`.
 * `cens_os` : indicates, if patient was censored for computations of overall survival (OS)
 * `os_time` : overall survival time
-* `cens_dfs` : indicates, if patient was censored due to death
+* `cens_dfs` : indicates, if patient was censored due to death (`1`) or not (`0`)
 * `dfs_time` : death time
-* `cens_dfs_any_event` : (?)
-* `dfs_time_any_event` : (?)
-* `cens_lung_event` : (?)
-* `lung_event_time` : (?)
+* `cens_dfs_any_event` : indicates, if an event occured (`1`) for a patient censored due to death or not (`0`)
+* `dfs_time_any_event` : time of a event which occured for a patient censored due to death
+* `cens_lung_event` : indicates, if a lung-related event occured (`1`) for a censored patient censored due to death or not (`0`)
+* `lung_event_time` : time of a lung-related event which occured for a censored patient
 * `Relapse_cat` : physical location of relapse tumor, one of `Second primary lung`, `Intrathoracic`, `Intra & Extra`, `Other second primary`, `Extrathoracic`, `Missing data`
 * `Relapse_cat_new` : updated physical location of relapse tumor, one of `No rec`, `Intrathoracic`, `Intra & Extra`, `Extrathoracic`, `Unknown Site`
 * `tx100` : logical indicator of patient's participation in TRACERx 100 cohort
@@ -361,10 +351,6 @@ TRACERx cohort consists of 421 patients, harbouring 432 genomically independent 
 ```python
 tumor_df = pyreadr.read_r('LCCE_converted_data/20221109_TRACERx421_all_tumour_df.rds')
 tumor_df = pd.DataFrame(tumor_df[None])
-# rename columns to match ones in mutation table and cna
-# please do not skip this step
-tumor_df.rename(columns = {'tumour_id_muttable_cruk' : 'tumour_id',
-                           'cruk_id' : 'patient_id'}, inplace = True)
 ```
 
 ## Column description
@@ -531,22 +517,22 @@ The columns in the dataframe are the following:
 * `tumour_id` : unique tumor identifier
 * `clinical_sex`: patient sex
 * `age` : patient age
-* `ethnicity` : patient ethnicity. It is one of: `White- Irish`, `White- British`, `Caribbean`, `Black`, `White and Asian`, `White-European`, `White- Other`, `South American`, `Indian`, `Middle eastern`, `White and Black`)
+* `ethnicity` : patient ethnicity. It is one of: `White- Irish`, `White- British`, `Caribbean`, `Black`, `White and Asian`, `White-European`, `White- Other`, `South American`, `Indian`, `Middle eastern`, `White and Black`
 * `Histology_per_tumour_id_muttable` : full name of the tumor sample histological subtype. It's one of: `Invasive adenocarcinoma`, `LCNEC`, `Squamous cell carcinoma`, `Pleomorphic Adenosquamous carcinoma`, `Carcinosarcoma`, `combined LUAD and LCNEC`, `Large cell carcinoma`, `Collision LUAD and LUSC`.
 * `histology_3` : for samples that are either `Invasive adenocarcinoma` or `Squamous cell carcinoma` this column is equal to LUAD and LUSC respectively. For all other histologies, this column contains `Other`.
 * `LUAD_pred_subtype_with.IMA_per_tumour` : For LUAD samples, this column contains the tissue architecture growth pattern. Such patterns are inferred from diagnostic H&E slides, and they can be divided in two categories: low-grade (lepidic, mid grade, papillary and acinar) and high-grade (cribriform, micropapillary and solid).
 * `site_per_lesion` : location of the tumor. It is one of `Right Upper Lobe`, `Left Upper Lobe`, `Left Lower Lobe`, `Right Lower Lobe`, `Right Middle Lobe`, `Left Upper lobe`
 * `pT_stage_per_lesion` : tumor stage, please see [CRUK TNM staging page](https://www.cancerresearchuk.org/about-cancer/lung-cancer/stages-types-grades/tnm-staging) for the detailed description
 * `pN_stage_per_lesion` : lymph node stage, please see [CRUK TNM staging page](https://www.cancerresearchuk.org/about-cancer/lung-cancer/stages-types-grades/tnm-staging) for the detailed description
-* `size_pathology_per_lesion` : pathological tumor size. (?) how is it calculated? It ranges between 7 and 140
+* `size_pathology_per_lesion` : pathological tumor size
 * `vascular_invasion_per_lesion` : logical indicating the presence of lymphovascular invasion.
 * `pleural_invasion_per_lesion` : logical indicating the presence of visceral pleural invasion.
 * `smoking_status_merged` : smoking status of the patient. Can be `Ex-Smoker`, `Smoker` and `Never Smoked`
 * `cigs_perday` : number of cigarettes smoked per day. There are non integer values because some patients smoke cigars or pipes, whose amount was converted to the equivalent in cigarette counts. One cigar is assumed to be equivalent to approximately 1.5 cigarettes, and for pipes, one bowl of tobacco is equivalent to 2.5 cigarettes, following the table presented [here](http://www.smoking2.nes.scot.nhs.uk/module4/working-out-cigarette-equivalents.html) for conversions.
 * `years_smoking` : duration for smoking in terms of years.
 * `pack_years` : number of cigarette packs smoked per year.
-* `is.family.lung` : (?) I don't know what this stands for. Probably is logical indicating whether there is a history of lung cancer in the family.
-* `pathologyTNM` : pathological Tumor, Node and Metastasis (TNM) stage (? check I defined it right)
+* `is.family.lung` : logical indicating whether there is a history of lung cancer in the family.
+* `pathologyTNM` : tumor stage identified from pathology report. One of `IA`, `IB`, `IIA`, `IIB`, `IIIA`, `IIIB`. Please see [here](https://www.cancerresearchuk.org/about-cancer/lung-cancer/stages-types-grades/tnm-staging) for more details.
 
 ##  Overview plots  
 Let's have a look at patients' distribution across tumor subtypes
@@ -744,7 +730,7 @@ plt.show()
 
 This table contains information about somatic mutations found across the cohort. Here mutations are reported on tumor level, i.e. even if a mutation appeared in just 1 tumor region in patient X, it will be linked in this table to patient X.
 
-## Reading data into Python <a class="anchor" id="Somatic-mutation-Reading"></a>
+## Reading data into Python
 The code below shows how to load mutational data in the memory of your computer.
 
 
@@ -925,13 +911,7 @@ mut_table.head()
 ```python
 mut_table[mut_table['patient_id'] == 'CRUK0223']['tumour_id'].unique()
 ```
-
-
-
-
-    array(['CRUK0223_Tumour1', 'CRUK0223_Tumour2'], dtype=object)
-
-
+Will produce: `CRUK0223_Tumour1` and `CRUK0223_Tumour2`
 
 * `mutation_id` : a unique identifier for detected somatic mutation. An identifier has the following format: tumour_id:chromosome:position:**reference** base pair.
 * `chr` : chromosome where mutation is located
@@ -1024,8 +1004,6 @@ The table loaded above in the [somatic mutation data](#Somatic-mutation-data) se
 
 ## Reading data into Python
 The code below shows how to load mutational data in the memory of your computer and to simplify some columns for your convinience. 
-> **Please do use the snippet below to read your data in as we performed some modifications in order to streamline your future analysis**
-
 
 ```python
 # read table into memory
@@ -1157,7 +1135,6 @@ mut_table_region.head()
   </tbody>
 </table>
 </div>
-
 
 
 * `tumour_id` : unique tumor identifier
@@ -1464,13 +1441,7 @@ The columns are the following:
 ```python
 cna_table[cna_table['patient_id'] == 'CRUK0223']['tumour_id'].unique()
 ```
-
-
-
-
-    array(['CRUK0223_Tumour1', 'CRUK0223_Tumour2'], dtype=object)
-
-
+Will give `CRUK0223_Tumour1` and `CRUK0223_Tumour2`
 
 * `RegionID` : a unique identifier for a region inside the tumor. As it is a multiregional data, one tumor can have multiple `RegionID` linked to it. An identifier has the following format: tumour_id:region name. For example, CRUK0005:R1 is an identifier for the region 1 extracted from tumor CRUK0005 during the surgery. If region name starts with **"R"** it means that it was extracted from the actual tumor, and if it starts with **"LN"** the extraction was performed from the lymph node.
 * `chr` - `startpos` - `endpos`: coordinates of the copy number segment: chromosome - start position - end position
@@ -1750,5 +1721,5 @@ expression_normalised.head()
 
 The table has following structure:
 
-* Column `gene_id` contains gene name normalised RNA counts for which are presented in each row
-* Other columns denote the tumor region where the sample was taken from. Clinical and pathological information for the samples can be derived from `clinical_df` and `tumor_df` described above by using column name as RegionID. Columns whose name contains **":N"** correspond to normal samples.
+* Column `gene_id` contains gene name normalised RNA counts for which are presented in each row  
+* Other columns denote the tumor region where the sample was taken from. Clinical and pathological information for the samples can be derived from [`clinical_df`](https://github.com/McGranahanLab/LCCE_workshop_2023/wiki/R:-data-description-&-management#clinical-data) and [`tumor_df`](https://github.com/McGranahanLab/LCCE_workshop_2023/wiki/R:-data-description-&-management#pathology-data) described above by using column name as `RegionID`. **Columns whose name contains ":N" correspond to normal samples.**
