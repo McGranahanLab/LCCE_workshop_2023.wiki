@@ -4,8 +4,7 @@ We note that `.fst` files cannot be easily read in Python. Thus, we invite you t
 > Coordinates of mutations and CNAs in all listed files are in hg19.
 
 --------------------------------------------------------------------------------
-## Required software and packages <a class="anchor" id="Required-software-and-packages"></a>
-[Scroll up](#TOC)
+## Required software and packages 
 
 
 In order to load the data into Python, perform minimal data wrangling and visualization, we reccomend using `pandas`, `pyreadr`, `matplotlib` and `seaborn` packages freely avaible from [`pip`](https://pypi.org/project/pip/) or [`conda`](https://docs.conda.io/en/latest/). But please do feel free to use any packages you are used to or find helpful!
@@ -279,7 +278,7 @@ plt.title('Patients distribution across age')
 plt.show()
 ```
 
-<img src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_15_0.png" data-canonical-src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_15_0.png" width="8in" height="6in" />
+<img src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_15_0.png" data-canonical-src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_15_0.png" width="400" height="400" />
 
 
 ```python
@@ -305,7 +304,7 @@ plt.title('Patients distribution across sex')
 plt.show() 
 ```
 
-<img src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_16_0.png" data-canonical-src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_16_0.png" width="532" height="400" />
+<img src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_16_0.png" data-canonical-src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_16_0.png" width="400" height="400" />
 z
 
 ```python
@@ -334,7 +333,7 @@ plt.title('Patients distribution across ethnicity')
 plt.show() 
 ```
 
-<img src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_17_0.png" data-canonical-src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_17_0.png" width="532" height="400" />
+<img src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_17_0.png" data-canonical-src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_17_0.png" width="400" height="400" />
 
 
 ```python
@@ -349,7 +348,7 @@ plt.title('Pack years')
 plt.show() 
 ```
 
-<img src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_18_0.png" data-canonical-src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_18_0.png" width="532" height="400" />
+<img src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_18_0.png" data-canonical-src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_18_0.png" width="400" height="400" />
 
 
 ```python
@@ -363,7 +362,7 @@ plt.title('Number of cigarettes per day')
 plt.show() 
 ```
 
-<img src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_19.png" data-canonical-src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_19_0.png" width="532" height="400" />
+<img src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_19.png" data-canonical-src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_19_0.png" width="400" height="400" />
 
 --------------------------------------------------------------------------------
 # Pathology data 
@@ -776,7 +775,7 @@ plt.title('Patients distribution across histological subtype')
 plt.show() 
 ```
 
-<img src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_28_0.png" data-canonical-src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_28_0.png" width="532" height="400" />
+<img src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_28_0.png" data-canonical-src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_28_0.png" width="400" height="400" />
 
 
 --------------------------------------------------------------------------------
@@ -1030,7 +1029,7 @@ plt.ylabel('Number of tumours')
     Text(0, 0.5, 'Number of tumours')
 
 
-<img src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_38_1.png" data-canonical-src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_38_1.png" width="532" height="400" />
+<img src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_38_1.png" data-canonical-src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_38_1.png" width="400" height="400" />
 
 
 Let's examine top 20 non-synonymously mutated genes:
@@ -1066,7 +1065,7 @@ ax.set(ylabel='Number of patients',
 
 ```
 
-<img src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_40_0.png" data-canonical-src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_40_0.png" width="532" height="400" />
+<img src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_40_0.png" data-canonical-src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_40_0.png" width="400" height="400" />
 
 
 
@@ -1341,7 +1340,7 @@ plt.xlabel('Number of regions')
 plt.ylabel('Number of tumours')
 
 ```
-<img src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_50_1.png" data-canonical-src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_50_1.png" width="532" height="400" />
+<img src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_50_1.png" data-canonical-src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_50_1.png" width="400" height="400" />
 
 
 Let's find and display overlaps of mutations between regions of `CRUK0005` tumor:
