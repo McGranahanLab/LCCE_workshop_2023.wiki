@@ -279,7 +279,7 @@ plt.title('Patients distribution across age')
 plt.show()
 ```
 
-<img src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_15_0.png" data-canonical-src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_15_0.png" width="532" height="400" />
+<img src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_15_0.png" data-canonical-src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_15_0.png" width="8in" height="6in" />
 
 
 ```python
