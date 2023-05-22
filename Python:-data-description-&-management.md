@@ -46,19 +46,6 @@ clinical_df.drop(columns = ['tumour_id_muttable_cruk', 'tumour_id_per_patient',
 clinical_df.head()
 ```
 <div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -362,7 +349,7 @@ plt.title('Number of cigarettes per day')
 plt.show() 
 ```
 
-<img src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_19.png" data-canonical-src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_19_0.png" width="400" height="400" />
+<img src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_19_0.png" data-canonical-src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_19_0.png" width="400" height="400" />
 
 --------------------------------------------------------------------------------
 # Pathology data 
@@ -391,19 +378,6 @@ tumor_df.head()
 
 
 <div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -586,19 +560,6 @@ tumor_df.head()
 
 
 <div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -775,7 +736,7 @@ plt.title('Patients distribution across histological subtype')
 plt.show() 
 ```
 
-<img src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_28_0.png" data-canonical-src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_28_0.png" width="400" height="400" />
+<img src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_28_0.png" data-canonical-src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_28_0.png" width="400" height="450" />
 
 
 --------------------------------------------------------------------------------
@@ -801,19 +762,6 @@ mut_table.head()
 
 
 <div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -1094,19 +1042,6 @@ mut_table_region.head()
 ```
 
 <div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -1256,19 +1191,6 @@ mutation_coords.head()
 
 
 <div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -1403,19 +1325,6 @@ cna_table.head()
 
 
 <div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -1684,19 +1593,6 @@ expression_normalised.head()
 
 
 <div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
