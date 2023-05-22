@@ -960,3 +960,99 @@ The table has following structure:
 
 * Column `gene_id` contains gene name normalised RNA counts for which are presented in each row  
 * Other columns denote the tumor region where the sample was taken from. Clinical and pathological information for the samples can be derived from [`clinical_df`](https://github.com/McGranahanLab/LCCE_workshop_2023/wiki/R:-data-description-&-management#clinical-data) and [`tumor_df`](https://github.com/McGranahanLab/LCCE_workshop_2023/wiki/R:-data-description-&-management#pathology-data) described above by using column name as `RegionID`. **Columns whose name contains ":N" correspond to normal samples.**
+
+## Differential expression data
+
+In order to help you uncover genes that play key roles in specific cancer related biological processes, a differentical expression analysis was performed. The three main condacted comparisons were:
+
+* tumor versus normal - a comparison between all tumor samples and all normal samples, see `de_tumor_vs_normal` table below 
+* smoking - a comparison between samples derived from patients with various smoking status. Foe example, all never smokers vs all smokers. See `de_smoking` table below.
+* stages - a comparison between samples derived from patients with various cancer stages, i.e. stage IA vs stage IB. See `stages` table below.
+
+### Reading data into R
+
+All differential expression tables are read from the web and do not require download:
+
+* tumor versus normal 
+
+```R
+de_tumor_vs_normal = read.csv('https://www.dropbox.com/s/tfqviec7nqus3eu/TRACERx_normal_vs_tumor_limma_voom_results.csv?dl=1')
+```
+
+* smoking
+
+```R
+de_smoking = read.csv('https://www.dropbox.com/s/krk3yiybv6pk7ve/TRACERx_smoking_limma_voom_results.csv?dl=1')
+```
+
+* stages
+
+```R
+stages = read.csv('https://www.dropbox.com/s/5pvhxgorwkhw3uo/TRACERx_stages_limma_voom_results.csv?dl=1')
+```
+
+### Column description <a class="anchor" id="Differential-expression-Columns"></a>
+All three tables have the same columns outlined below
+
+```R
+head(de_tumor_vs_normal)
+```
+
+<table class="dataframe">
+<thead>
+	<tr><th></th><th scope=col>logFC</th><th scope=col>AveExpr</th><th scope=col>t</th><th scope=col>P.Value</th><th scope=col>adj.P.Val</th><th scope=col>B</th><th scope=col>coef</th><th scope=col>gene_id</th></tr>
+</thead>
+<tbody>
+	<tr><th scope=row>1</th><td>-5.799081</td><td>-3.453974</td><td>-43.07512</td><td>5.180671e-152</td><td>8.988983e-148</td><td>333.9986</td><td>tumour - normal</td><td>LINC01996</td></tr>
+	<tr><th scope=row>2</th><td>-6.446966</td><td> 4.177331</td><td>-42.56483</td><td>2.566683e-150</td><td>2.226726e-146</td><td>333.3336</td><td>tumour - normal</td><td>AGER     </td></tr>
+	<tr><th scope=row>3</th><td>-3.657807</td><td> 4.323172</td><td>-41.12269</td><td>1.864523e-145</td><td>1.078378e-141</td><td>322.1384</td><td>tumour - normal</td><td>FHL1     </td></tr>
+	<tr><th scope=row>4</th><td>-2.982085</td><td> 1.958839</td><td>-40.23915</td><td>2.001835e-142</td><td>8.545676e-139</td><td>315.1422</td><td>tumour - normal</td><td>ARHGAP6  </td></tr>
+	<tr><th scope=row>5</th><td>-3.962091</td><td> 4.472150</td><td>-40.21310</td><td>2.462589e-142</td><td>8.545676e-139</td><td>314.9550</td><td>tumour - normal</td><td>RTKN2    </td></tr>
+	<tr><th scope=row>6</th><td>-3.155504</td><td> 2.834326</td><td>-39.47102</td><td>9.318918e-140</td><td>2.694876e-136</td><td>309.0471</td><td>tumour - normal</td><td>ADRB2    </td></tr>
+</tbody>
+</table>
+
+Tables have following columns:
+
+* `logFC`: log2 fold change of expression between conditions
+* `AveExpr`: Average expression across all samples
+* `t`: log2 fold change divided by its standard error
+* `P.Value`: raw p-value (based on t) from test that log2 fold change differs from 0
+* `adj.P.Val`: Benjamini-Hochberg false discovery rate adjusted p-value
+* `B`: log-odds that gene is differentially expressed between conditions (less useful than the other columns)
+* `coef` : comparison made
+    * In `de_tumor_vs_normal` table this column takes a single value - `tumour - normal`.
+    * In `de_smoking` table this columns has 3 distinct values, one of `Never.Smoked - Ex.Smoker`, `Smoker - Ex.Smoker`, `Smoker - Never.Smoked'
+    * In `stages` table  this columns has 15 distinct values, one of `IB - IA`, `IIA - IA`, `IIB - IA`, `IIIA - IA`, `IIIB - IA`, `IIA - IB`, `IIB - IB`, `IIIA - IB`, `IIIB - IB`, `IIB - IIA`, `IIIA - IIA`, `IIIB - IIA`, `IIIA - IIB`, `IIIB - IIB`, `IIIB - IIIA`
+* `gene_id` gene name
+
+### Overview plots
+Let's have a look at differential expression between tumor and normal samples. The plot below shows log2 fold change and adjusted p-values with down regulated genes marked in red and upregulated genes marked in green. Top 10 upregulated and downregulated genes (selected on base of log2FC) are labeled.
+
+```R
+de_tumor_vs_normal$de_status = 'not de'
+de_tumor_vs_normal[de_tumor_vs_normal$logFC > 1 &
+                   de_tumor_vs_normal$adj.P.Val < 0.05, ]$de_status = 'up-regulated'
+de_tumor_vs_normal[de_tumor_vs_normal$logFC < -1 &
+                   de_tumor_vs_normal$adj.P.Val < 0.05, ]$de_status = 'down-regulated'
+
+# select top 10 
+de_tumor_vs_normal = de_tumor_vs_normal[order(de_tumor_vs_normal$logFC,
+                                              de_tumor_vs_normal$adj.P.Val), ]
+de_tumor_vs_normal_top10 = rbind(head(de_tumor_vs_normal, 10),
+                                 tail(de_tumor_vs_normal, 10))
+
+ggplot(de_tumor_vs_normal, 
+       aes(x = logFC, y = -log10(adj.P.Val), 
+           color = de_status)) + 
+    geom_point() +
+    geom_label(data = de_tumor_vs_normal_top10, 
+               mapping = aes(x = logFC, y = -log10(adj.P.Val),
+                             color = de_status, label = gene_id)) +
+    geom_vline(xintercept = -1) + geom_vline(xintercept = 1) + 
+    scale_color_manual(values = c('red', 'black', 'green')) +
+    xlim(c(-10, 10)) + 
+    theme_classic(base_size = 20) + theme(legend.position = 'bottom')
+```
+
+<img src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/R/output_92_0.png" data-canonical-src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/R/output_92_0.png" width="400" height="400" />
