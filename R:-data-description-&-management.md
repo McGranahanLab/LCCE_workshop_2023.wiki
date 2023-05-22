@@ -961,7 +961,7 @@ The table has following structure:
 * Column `gene_id` contains gene name normalised RNA counts for which are presented in each row  
 * Other columns denote the tumor region where the sample was taken from. Clinical and pathological information for the samples can be derived from [`clinical_df`](https://github.com/McGranahanLab/LCCE_workshop_2023/wiki/R:-data-description-&-management#clinical-data) and [`tumor_df`](https://github.com/McGranahanLab/LCCE_workshop_2023/wiki/R:-data-description-&-management#pathology-data) described above by using column name as `RegionID`. **Columns whose name contains ":N" correspond to normal samples.**
 
-## Differential expression data
+# Differential expression data
 
 In order to help you uncover genes that play key roles in specific cancer related biological processes, a differentical expression analysis was performed. The three main condacted comparisons were:
 
@@ -969,7 +969,7 @@ In order to help you uncover genes that play key roles in specific cancer relate
 * smoking - a comparison between samples derived from patients with various smoking status. Foe example, all never smokers vs all smokers. See `de_smoking` table below.
 * stages - a comparison between samples derived from patients with various cancer stages, i.e. stage IA vs stage IB. See `stages` table below.
 
-### Reading data into R
+## Reading data into R
 
 All differential expression tables are read from the web and do not require download:
 
@@ -991,7 +991,7 @@ de_smoking = read.csv('https://www.dropbox.com/s/krk3yiybv6pk7ve/TRACERx_smoking
 stages = read.csv('https://www.dropbox.com/s/5pvhxgorwkhw3uo/TRACERx_stages_limma_voom_results.csv?dl=1')
 ```
 
-### Column description <a class="anchor" id="Differential-expression-Columns"></a>
+## Column description <a class="anchor" id="Differential-expression-Columns"></a>
 All three tables have the same columns outlined below
 
 ```R
@@ -1026,7 +1026,7 @@ Tables have following columns:
     * In `stages` table  this columns has 15 distinct values, one of `IB - IA`, `IIA - IA`, `IIB - IA`, `IIIA - IA`, `IIIB - IA`, `IIA - IB`, `IIB - IB`, `IIIA - IB`, `IIIB - IB`, `IIB - IIA`, `IIIA - IIA`, `IIIB - IIA`, `IIIA - IIB`, `IIIB - IIB`, `IIIB - IIIA`
 * `gene_id` gene name
 
-### Overview plots
+## Overview plots
 Let's have a look at differential expression between tumor and normal samples. The plot below shows log2 fold change and adjusted p-values with down regulated genes marked in red and upregulated genes marked in green. Top 10 upregulated and downregulated genes (selected on base of log2FC) are labeled.
 
 ```R
