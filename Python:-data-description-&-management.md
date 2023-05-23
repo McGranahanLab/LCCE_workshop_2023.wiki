@@ -1723,3 +1723,292 @@ The table has following structure:
 
 * Column `gene_id` contains gene name normalised RNA counts for which are presented in each row  
 * Other columns denote the tumor region where the sample was taken from. Clinical and pathological information for the samples can be derived from [`clinical_df`](https://github.com/McGranahanLab/LCCE_workshop_2023/wiki/R:-data-description-&-management#clinical-data) and [`tumor_df`](https://github.com/McGranahanLab/LCCE_workshop_2023/wiki/R:-data-description-&-management#pathology-data) described above by using column name as `RegionID`. **Columns whose name contains ":N" correspond to normal samples.**
+
+# Differential expression data
+
+In order to help you uncover genes that play key roles in specific cancer related biological processes, a differentical expression analysis was performed. The three main condacted comparisons were:
+
+* tumor versus normal - a comparison between all tumor samples and all normal samples, see `de_tumor_vs_normal` table below 
+* smoking - a comparison between samples derived from patients with various smoking status. Foe example, all never smokers vs all smokers. See `de_smoking` table below.
+* stages - a comparison between samples derived from patients with various cancer stages, i.e. stage IA vs stage IB. See `stages` table below.
+
+## Reading data into Python
+
+All differential expression tables are read from the web and do not require download:
+
+* tumor versus normal 
+
+
+
+```python
+de_tumor_vs_normal = pd.read_csv('https://www.dropbox.com/s/tfqviec7nqus3eu/TRACERx_normal_vs_tumor_limma_voom_results.csv?dl=1')
+
+```
+
+
+* smoking
+
+
+
+```python
+de_smoking = pd.read_csv('https://www.dropbox.com/s/krk3yiybv6pk7ve/TRACERx_smoking_limma_voom_results.csv?dl=1')
+
+```
+
+* stages
+
+
+```python
+stages = pd.read_csv('https://www.dropbox.com/s/5pvhxgorwkhw3uo/TRACERx_stages_limma_voom_results.csv?dl=1')
+
+```
+
+## Column description <a class="anchor" id="Differential-expression-Columns"></a>
+All three tables have the same columns outlined below
+
+
+
+```python
+de_tumor_vs_normal.head()
+```
+
+<div>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>logFC</th>
+      <th>AveExpr</th>
+      <th>t</th>
+      <th>P.Value</th>
+      <th>adj.P.Val</th>
+      <th>B</th>
+      <th>coef</th>
+      <th>gene_id</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>-5.799081</td>
+      <td>-3.453974</td>
+      <td>-43.075124</td>
+      <td>5.180671e-152</td>
+      <td>8.988983e-148</td>
+      <td>333.998649</td>
+      <td>tumour - normal</td>
+      <td>LINC01996</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>-6.446966</td>
+      <td>4.177331</td>
+      <td>-42.564829</td>
+      <td>2.566683e-150</td>
+      <td>2.226726e-146</td>
+      <td>333.333618</td>
+      <td>tumour - normal</td>
+      <td>AGER</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>-3.657807</td>
+      <td>4.323172</td>
+      <td>-41.122688</td>
+      <td>1.864523e-145</td>
+      <td>1.078378e-141</td>
+      <td>322.138355</td>
+      <td>tumour - normal</td>
+      <td>FHL1</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>-2.982085</td>
+      <td>1.958839</td>
+      <td>-40.239148</td>
+      <td>2.001835e-142</td>
+      <td>8.545676e-139</td>
+      <td>315.142177</td>
+      <td>tumour - normal</td>
+      <td>ARHGAP6</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>-3.962091</td>
+      <td>4.472150</td>
+      <td>-40.213101</td>
+      <td>2.462589e-142</td>
+      <td>8.545676e-139</td>
+      <td>314.955008</td>
+      <td>tumour - normal</td>
+      <td>RTKN2</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+
+
+
+Tables have following columns:
+
+* `logFC`: log2 fold change of expression between conditions
+* `AveExpr`: Average expression across all samples
+* `t`: log2 fold change divided by its standard error
+* `P.Value`: raw p-value (based on t) from test that log2 fold change differs from 0
+* `adj.P.Val`: Benjamini-Hochberg false discovery rate adjusted p-value
+* `B`: log-odds that gene is differentially expressed between conditions (less useful than the other columns)
+* `coef` : comparison made
+    * In `de_tumor_vs_normal` table this column takes a single value - `tumour - normal`.
+    * In `de_smoking` table this columns has 3 distinct values, one of `Never.Smoked - Ex.Smoker`, `Smoker - Ex.Smoker`, `Smoker - Never.Smoked'
+    * In `stages` table  this columns has 15 distinct values, one of `IB - IA`, `IIA - IA`, `IIB - IA`, `IIIA - IA`, `IIIB - IA`, `IIA - IB`, `IIB - IB`, `IIIA - IB`, `IIIB - IB`, `IIB - IIA`, `IIIA - IIA`, `IIIB - IIA`, `IIIA - IIB`, `IIIB - IIB`, `IIIB - IIIA`
+* `gene_id` gene name
+
+
+## Overview plots
+Let's have a look at differential expression between tumor and normal samples. The plot below shows log2 fold change and adjusted p-values with down regulated genes marked in red and upregulated genes marked in green. Top 10 upregulated and downregulated genes (selected on base of log2FC) are labeled.
+
+
+
+
+
+```python
+de_tumor_vs_normal['de_status'] = 'not de'
+de_tumor_vs_normal.loc[(de_tumor_vs_normal['logFC'] > 1) &
+                   (de_tumor_vs_normal['adj.P.Val'] < 0.05), 'de_status'] = 'up-regulated'
+de_tumor_vs_normal.loc[(de_tumor_vs_normal['logFC'] < -1) &
+                   (de_tumor_vs_normal['adj.P.Val'] < 0.05), 'de_status'] = 'down-regulated'
+
+```
+
+
+```python
+de_tumor_vs_normal.tail()
+```
+
+
+
+
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>logFC</th>
+      <th>AveExpr</th>
+      <th>t</th>
+      <th>P.Value</th>
+      <th>adj.P.Val</th>
+      <th>B</th>
+      <th>coef</th>
+      <th>gene_id</th>
+      <th>de_status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>17346</th>
+      <td>0.000501</td>
+      <td>-0.281178</td>
+      <td>0.002820</td>
+      <td>0.997751</td>
+      <td>0.997981</td>
+      <td>-7.517577</td>
+      <td>tumour - normal</td>
+      <td>DMGDH</td>
+      <td>not de</td>
+    </tr>
+    <tr>
+      <th>17347</th>
+      <td>-0.000113</td>
+      <td>4.085247</td>
+      <td>-0.002579</td>
+      <td>0.997944</td>
+      <td>0.998116</td>
+      <td>-8.341478</td>
+      <td>tumour - normal</td>
+      <td>CEP95</td>
+      <td>not de</td>
+    </tr>
+    <tr>
+      <th>17348</th>
+      <td>-0.000070</td>
+      <td>5.079142</td>
+      <td>-0.001869</td>
+      <td>0.998510</td>
+      <td>0.998625</td>
+      <td>-8.457829</td>
+      <td>tumour - normal</td>
+      <td>COG3</td>
+      <td>not de</td>
+    </tr>
+    <tr>
+      <th>17349</th>
+      <td>-0.000093</td>
+      <td>4.992952</td>
+      <td>-0.001608</td>
+      <td>0.998718</td>
+      <td>0.998776</td>
+      <td>-8.450263</td>
+      <td>tumour - normal</td>
+      <td>MBD6</td>
+      <td>not de</td>
+    </tr>
+    <tr>
+      <th>17350</th>
+      <td>0.000031</td>
+      <td>0.769830</td>
+      <td>0.000260</td>
+      <td>0.999793</td>
+      <td>0.999793</td>
+      <td>-7.709611</td>
+      <td>tumour - normal</td>
+      <td>CCDC74A</td>
+      <td>not de</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+```python
+
+# from adj
+# select top 10 
+de_tumor_vs_normal = de_tumor_vs_normal.sort_values(by = ['logFC', 'adj.P.Val'])
+
+de_tumor_vs_normal['-log10(adj.P.Val)'] = np.log10(de_tumor_vs_normal['adj.P.Val']) * (-1)
+
+de_tumor_vs_normal_top10 = pd.concat([de_tumor_vs_normal.head(10), de_tumor_vs_normal.tail(10)])
+
+plt.figure(figsize=(6,6))
+sns.scatterplot(data = de_tumor_vs_normal, 
+                x = 'logFC', 
+                y = '-log10(adj.P.Val)', 
+                hue = 'de_status', linewidth=0,
+                s = 8, palette = ['red', 'grey', 'green'])
+texts = []
+for i in range(de_tumor_vs_normal_top10.shape[0]):
+    texts.append(plt.text(x = de_tumor_vs_normal_top10['logFC'].values[i], 
+             y = de_tumor_vs_normal_top10['-log10(adj.P.Val)'].values[i],
+            s = de_tumor_vs_normal_top10['gene_id'].values[i],
+            bbox=dict(facecolor='white', pad =1), size = 8))
+
+
+plt.show()
+```
+
+<img src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_90_0.png" data-canonical-src="https://github.com/McGranahanLab/LCCE_workshop_2023/blob/master/support_illustrations/python/columns_description_in_python_90_0.png" width="400" height="400" />
+
